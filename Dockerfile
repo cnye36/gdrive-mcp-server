@@ -1,7 +1,8 @@
 FROM node:20-alpine
 
-# Install pnpm
-RUN npm install -g pnpm
+# Install pnpm and wget for health checks
+RUN npm install -g pnpm && \
+    apk add --no-cache wget
 
 # Set working directory
 WORKDIR /app
@@ -19,11 +20,11 @@ COPY . .
 RUN pnpm run build
 
 # Expose port
-EXPOSE 3000
+EXPOSE 3002
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); })"
+  CMD wget --spider -q http://localhost:3002/health || exit 1
 
 # Start the server
 CMD ["pnpm", "start"]
