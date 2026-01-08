@@ -60,9 +60,7 @@ A comprehensive Model Context Protocol (MCP) server for Google Drive with full O
    ```env
    PORT=3000
    NODE_ENV=development
-   GOOGLE_CLIENT_ID=your_client_id_here.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=your_client_secret_here
-   GOOGLE_REDIRECT_URI=http://localhost:3000/oauth/callback
+ 
    ```
 
 5. Build the TypeScript code:
