@@ -6,6 +6,11 @@ import Ajv from 'ajv';
 // Ajv 8+ with ES modules - handle both default and named export
 const AjvConstructor = (typeof Ajv === 'function' ? Ajv : Ajv.default || Ajv);
 const ajv = new AjvConstructor({ allErrors: true });
+/** Read-only mode: when true, write tools are rejected. Default true. Set READ_ONLY=false to allow writes. */
+export function isReadOnly() {
+    const v = process.env.READ_ONLY;
+    return v !== 'false' && v !== '0';
+}
 export function getCapabilities() {
     return {
         tools: {},
@@ -15,10 +20,15 @@ export function getServerInfo() {
     return {
         name: 'google-drive-mcp-server',
         version: '1.0.0',
+        readOnly: isReadOnly(),
     };
 }
 export function listToolsForMcp() {
-    return listTools();
+    const tools = listTools();
+    if (isReadOnly()) {
+        return tools.filter((t) => !findTool(t.name)?.requiresWrite);
+    }
+    return tools;
 }
 export async function executeTool(name, args, tokens, requestId) {
     const startTime = Date.now();
@@ -28,6 +38,13 @@ export async function executeTool(name, args, tokens, requestId) {
         throw {
             code: JsonRpcErrorCode.MethodNotFound,
             message: `Tool not found: ${name}`,
+        };
+    }
+    if (tool.requiresWrite && isReadOnly()) {
+        throw {
+            code: JsonRpcErrorCode.Forbidden,
+            message: 'Server is in read-only mode. Write operations are disabled. Set READ_ONLY=false to allow writes.',
+            data: { type: 'ReadOnlyError', tool: name },
         };
     }
     // Validate input schema
@@ -43,11 +60,11 @@ export async function executeTool(name, args, tokens, requestId) {
     // Extract user/token info for logging (no sensitive data)
     const userId = tokens?.user_id || tokens?.sub || 'unknown';
     try {
-        // Create Google Drive client with tokens
+        // Create Google Drive client with Bearer token from Authorization header
         if (!tokens || !tokens.access_token) {
             throw {
                 code: JsonRpcErrorCode.Unauthorized,
-                message: 'Unauthorized: OAuth tokens are required',
+                message: 'Unauthorized: Bearer token required. Send Authorization: Bearer <access_token> header.',
                 data: { type: 'AuthenticationError' },
             };
         }

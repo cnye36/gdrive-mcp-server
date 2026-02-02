@@ -8,6 +8,12 @@ import Ajv from 'ajv';
 const AjvConstructor = (typeof Ajv === 'function' ? Ajv : (Ajv as any).default || Ajv);
 const ajv = new AjvConstructor({ allErrors: true });
 
+/** Read-only mode: when true, write tools are rejected. Default true. Set READ_ONLY=false to allow writes. */
+export function isReadOnly(): boolean {
+  const v = process.env.READ_ONLY;
+  return v !== 'false' && v !== '0';
+}
+
 export interface ServerCapabilities {
   tools?: {};
   prompts?: {};
@@ -24,11 +30,16 @@ export function getServerInfo() {
   return {
     name: 'google-drive-mcp-server',
     version: '1.0.0',
+    readOnly: isReadOnly(),
   };
 }
 
 export function listToolsForMcp() {
-  return listTools();
+  const tools = listTools();
+  if (isReadOnly()) {
+    return tools.filter((t) => !findTool(t.name)?.requiresWrite);
+  }
+  return tools;
 }
 
 export async function executeTool(
@@ -48,6 +59,14 @@ export async function executeTool(
     };
   }
 
+  if (tool.requiresWrite && isReadOnly()) {
+    throw {
+      code: JsonRpcErrorCode.Forbidden,
+      message: 'Server is in read-only mode. Write operations are disabled. Set READ_ONLY=false to allow writes.',
+      data: { type: 'ReadOnlyError', tool: name },
+    };
+  }
+
   // Validate input schema
   const validate = ajv.compile(tool.inputSchema);
   const valid = validate(args);
@@ -63,11 +82,11 @@ export async function executeTool(
   const userId = tokens?.user_id || tokens?.sub || 'unknown';
 
   try {
-    // Create Google Drive client with tokens
+    // Create Google Drive client with Bearer token from Authorization header
     if (!tokens || !tokens.access_token) {
       throw {
         code: JsonRpcErrorCode.Unauthorized,
-        message: 'Unauthorized: OAuth tokens are required',
+        message: 'Unauthorized: Bearer token required. Send Authorization: Bearer <access_token> header.',
         data: { type: 'AuthenticationError' },
       };
     }

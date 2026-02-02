@@ -1,7 +1,7 @@
 export const tools = [
     {
         name: 'gdrive.listFiles',
-        description: 'List files in Google Drive. Can filter by folder or custom query. Requires user OAuth token.',
+        description: 'List files in Google Drive. Can filter by folder or custom query.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -29,7 +29,7 @@ export const tools = [
     },
     {
         name: 'gdrive.getFile',
-        description: 'Get metadata for a specific file by ID. Requires user OAuth token.',
+        description: 'Get metadata for a specific file by ID.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -48,7 +48,7 @@ export const tools = [
     },
     {
         name: 'gdrive.downloadFile',
-        description: 'Download file content by ID. Returns base64 encoded content. Requires user OAuth token.',
+        description: 'Download file content by ID. Returns base64 encoded content.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -81,7 +81,7 @@ export const tools = [
     },
     {
         name: 'gdrive.searchFiles',
-        description: 'Search for files by name. Requires user OAuth token.',
+        description: 'Search for files by name.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -105,7 +105,7 @@ export const tools = [
     },
     {
         name: 'gdrive.createFile',
-        description: 'Create a new file in Google Drive. Requires user OAuth token with write permissions.',
+        description: 'Create a new file in Google Drive.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -149,7 +149,7 @@ export const tools = [
     },
     {
         name: 'gdrive.updateFile',
-        description: 'Update an existing file\'s content. Requires user OAuth token with write permissions.',
+        description: 'Update an existing file\'s content.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -187,7 +187,7 @@ export const tools = [
     },
     {
         name: 'gdrive.deleteFile',
-        description: 'Delete a file from Google Drive. Requires user OAuth token with write permissions.',
+        description: 'Delete a file from Google Drive.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -207,7 +207,7 @@ export const tools = [
     },
     {
         name: 'gdrive.createFolder',
-        description: 'Create a new folder in Google Drive. Requires user OAuth token with write permissions.',
+        description: 'Create a new folder in Google Drive.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -231,7 +231,7 @@ export const tools = [
     },
     {
         name: 'gdrive.copyFile',
-        description: 'Create a copy of a file. Requires user OAuth token with write permissions.',
+        description: 'Create a copy of a file.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -259,7 +259,7 @@ export const tools = [
     },
     {
         name: 'gdrive.moveFile',
-        description: 'Move a file to a different folder. Requires user OAuth token with write permissions.',
+        description: 'Move a file to a different folder.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -283,7 +283,7 @@ export const tools = [
     },
     {
         name: 'gdrive.shareFile',
-        description: 'Share a file with another user. Requires user OAuth token with write permissions.',
+        description: 'Share a file with another user.',
         requiresWrite: true,
         inputSchema: {
             type: 'object',
@@ -313,7 +313,7 @@ export const tools = [
     },
     {
         name: 'gdrive.getPermissions',
-        description: 'Get the sharing permissions for a file. Requires user OAuth token.',
+        description: 'Get the sharing permissions for a file.',
         inputSchema: {
             type: 'object',
             properties: {

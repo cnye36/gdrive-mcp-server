@@ -1,6 +1,16 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+
+/** Extract Bearer token from Authorization header per RFC 6750 / MCP spec */
+function extractBearerToken(req: Request): { access_token: string } | null {
+  const auth = req.headers.authorization;
+  if (!auth || typeof auth !== 'string') return null;
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  return token ? { access_token: token } : null;
+}
 import {
   parseJsonRpcRequest,
   createSuccessResponse,
@@ -14,6 +24,7 @@ import {
   getServerInfo,
   listToolsForMcp,
   executeTool,
+  isReadOnly,
 } from './server.js';
 
 dotenv.config();
@@ -32,6 +43,7 @@ app.get('/health', (req: Request, res: Response) => {
     status: 'ok',
     service: 'google-drive-mcp-server',
     version: '1.0.0',
+    readOnly: isReadOnly(),
   });
 });
 
@@ -76,9 +88,9 @@ app.post('/mcp', async (req: Request, res: Response) => {
         break;
 
       case 'tools/call':
-        // Execution - auth REQUIRED
+        // Execution - auth REQUIRED via Authorization: Bearer <token> header
         const { name, arguments: args } = jsonRpcReq.params || {};
-        const tokens = jsonRpcReq.params?.tokens;
+        const tokens = extractBearerToken(req);
 
         if (!name) {
           return res.json(

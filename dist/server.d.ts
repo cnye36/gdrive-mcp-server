@@ -1,3 +1,5 @@
+/** Read-only mode: when true, write tools are rejected. Default true. Set READ_ONLY=false to allow writes. */
+export declare function isReadOnly(): boolean;
 export interface ServerCapabilities {
     tools?: {};
     prompts?: {};
@@ -7,6 +9,7 @@ export declare function getCapabilities(): ServerCapabilities;
 export declare function getServerInfo(): {
     name: string;
     version: string;
+    readOnly: boolean;
 };
 export declare function listToolsForMcp(): {
     name: string;

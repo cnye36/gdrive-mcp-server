@@ -10,6 +10,7 @@ export var JsonRpcErrorCode;
     JsonRpcErrorCode[JsonRpcErrorCode["Unauthorized"] = -32001] = "Unauthorized";
     JsonRpcErrorCode[JsonRpcErrorCode["UpstreamError"] = -32002] = "UpstreamError";
     JsonRpcErrorCode[JsonRpcErrorCode["RateLimitExceeded"] = -32003] = "RateLimitExceeded";
+    JsonRpcErrorCode[JsonRpcErrorCode["Forbidden"] = -32004] = "Forbidden";
 })(JsonRpcErrorCode || (JsonRpcErrorCode = {}));
 export class McpError extends Error {
     code;

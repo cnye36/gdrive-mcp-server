@@ -1,10 +1,21 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+/** Extract Bearer token from Authorization header per RFC 6750 / MCP spec */
+function extractBearerToken(req) {
+    const auth = req.headers.authorization;
+    if (!auth || typeof auth !== 'string')
+        return null;
+    const match = auth.match(/^Bearer\s+(.+)$/i);
+    if (!match)
+        return null;
+    const token = match[1].trim();
+    return token ? { access_token: token } : null;
+}
 import { parseJsonRpcRequest, createSuccessResponse, createErrorResponse, generateRequestId, } from './lib/jsonrpc.js';
 import { JsonRpcErrorCode, mapToMcpError } from './lib/errors.js';
 import { logger } from './lib/logging.js';
-import { getCapabilities, getServerInfo, listToolsForMcp, executeTool, } from './server.js';
+import { getCapabilities, getServerInfo, listToolsForMcp, executeTool, isReadOnly, } from './server.js';
 dotenv.config();
 const app = express();
 const port = process.env.PORT || 3002;
@@ -18,6 +29,7 @@ app.get('/health', (req, res) => {
         status: 'ok',
         service: 'google-drive-mcp-server',
         version: '1.0.0',
+        readOnly: isReadOnly(),
     });
 });
 // Single JSON-RPC 2.0 endpoint
@@ -47,9 +59,9 @@ app.post('/mcp', async (req, res) => {
                 };
                 break;
             case 'tools/call':
-                // Execution - auth REQUIRED
+                // Execution - auth REQUIRED via Authorization: Bearer <token> header
                 const { name, arguments: args } = jsonRpcReq.params || {};
-                const tokens = jsonRpcReq.params?.tokens;
+                const tokens = extractBearerToken(req);
                 if (!name) {
                     return res.json(createErrorResponse(jsonRpcReq.id ?? null, JsonRpcErrorCode.InvalidParams, 'Tool name is required'));
                 }

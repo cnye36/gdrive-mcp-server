@@ -67,7 +67,8 @@ Implement these MCP JSON-RPC methods:
    - NO authentication required - this is static metadata
 
 3. **`tools/call`** - MUST enforce auth
-   - Parameters: `name` (required), `arguments` (optional), `tokens` (optional)
+   - Parameters: `name` (required), `arguments` (optional)
+   - Auth: `Authorization: Bearer <access_token>` header (per RFC 6750 / MCP spec)
    - Returns: MCP content array format
 
 4. **`prompts/list`** - MUST be callable without auth
@@ -171,8 +172,8 @@ Every tool MUST have:
 ### Request Context
 
 Resolve tenant/user identity from:
-- `params.tokens` in JSON-RPC request body (for OAuth flow)
-- `Authorization: Bearer <token>` header (for token-based auth)
+- `Authorization: Bearer <access_token>` header (required per MCP spec / RFC 6750)
+- Tokens MUST NOT be passed in request body or params—only in headers
 
 If auth is missing on execution:
 - Return JSON-RPC error with code `-32001` (Unauthorized)
@@ -442,7 +443,8 @@ curl -X POST http://localhost:3003/mcp \
 # With auth - should succeed (or return appropriate result)
 curl -X POST http://localhost:3003/mcp \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"tool.name","tokens":{...}},"id":1}'
+  -H "Authorization: Bearer <access_token>" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"tool.name"},"id":1}'
 # Should return success or appropriate result
 ```
 
@@ -543,7 +545,7 @@ app.post('/mcp', async (req, res) => {
         
       case 'tools/call':
         const { name, arguments: args } = jsonRpcReq.params || {};
-        const tokens = jsonRpcReq.params?.tokens;
+        const tokens = extractBearerToken(req);  // Authorization: Bearer <token>
         const toolResult = await executeTool(name, args, tokens, requestId);
         result = {
           content: [{ type: 'text', text: JSON.stringify(toolResult, null, 2) }],

@@ -92,6 +92,32 @@ A comprehensive Model Context Protocol (MCP) server for Google Drive with full O
    docker-compose down
    ```
 
+## Configuration
+
+### Read-only mode
+
+The server supports a **read-only mode** (default: **on**). When enabled, only read operations (list, get, download, search, get permissions) are allowed; write tools (create, update, delete, move, copy, share, create folder) are disabled.
+
+- **Environment variable:** `READ_ONLY`
+- **Default:** `true` (read-only)
+- **To allow writes:** set `READ_ONLY=false` in your `.env` or when starting the server (e.g. `READ_ONLY=false pnpm start`).
+
+**How your app can use it**
+
+1. **Control per deployment**  
+   Start the server with the desired mode (e.g. in Docker set `READ_ONLY=true` or `READ_ONLY=false` in `environment` or `.env`). Your app’s users get the behavior of the instance they connect to.
+
+2. **Detect current mode**  
+   Your app can discover whether the server is read-only in two ways:
+   - **Health check:** `GET /health` returns `readOnly: true` or `readOnly: false`.
+   - **MCP initialize:** The `initialize` response includes `serverInfo.readOnly`.
+
+3. **Behavior**  
+   - **`tools/list`:** When read-only, only read-only tools are returned; write tools are omitted.
+   - **`tools/call`:** If a write tool is called while read-only, the server responds with error code `-32004` (Forbidden) and message that the server is in read-only mode.
+
+Use this to show a “View only” or “Edit allowed” state in your UI, or to hide write actions when `readOnly` is true.
+
 ## Authentication
 
 ### First-Time Setup
@@ -112,8 +138,9 @@ Response:
 ```json
 {
   "status": "ok",
-  "authenticated": true,
-  "timestamp": "2025-10-21T12:00:00.000Z"
+  "service": "google-drive-mcp-server",
+  "version": "1.0.0",
+  "readOnly": true
 }
 ```
 

@@ -25,38 +25,41 @@ TOOLS=$(curl -s "$SERVER_URL/mcp/tools")
 echo "$TOOLS" | jq '.'
 echo ""
 
-# Test 3: Execute with tokens (requires user to provide tokens)
-echo -e "${GREEN}Test 3: Execute Tool (requires tokens)${NC}"
-echo -e "${YELLOW}To test with real tokens, run:${NC}\n"
+# Test 3: Execute with Bearer token (requires user to provide token)
+echo -e "${GREEN}Test 3: Execute Tool (requires Bearer token)${NC}"
+echo -e "${YELLOW}To test with real token, run:${NC}\n"
 
 cat << 'EOF'
-curl -X POST http://localhost:3002/mcp/execute \
+curl -X POST http://localhost:3002/mcp \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
   -d '{
-    "tool": "list_files",
-    "arguments": {
-      "pageSize": 5
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "name": "list_files",
+      "arguments": { "pageSize": 5 }
     },
-    "tokens": {
-      "access_token": "YOUR_ACCESS_TOKEN",
-      "refresh_token": "YOUR_REFRESH_TOKEN"
-    }
+    "id": 1
   }' | jq '.'
 EOF
 
 echo ""
-echo -e "${YELLOW}Replace YOUR_ACCESS_TOKEN and YOUR_REFRESH_TOKEN with real tokens from AffinityBots${NC}"
+echo -e "${YELLOW}Replace YOUR_ACCESS_TOKEN with your Google OAuth access token${NC}"
 echo ""
 
-# Test 4: Test error handling (no tokens)
-echo -e "${GREEN}Test 4: Error Handling (no tokens)${NC}"
-ERROR_TEST=$(curl -s -X POST "$SERVER_URL/mcp/execute" \
+# Test 4: Test error handling (no Bearer token)
+echo -e "${GREEN}Test 4: Error Handling (no Bearer token)${NC}"
+ERROR_TEST=$(curl -s -X POST "$SERVER_URL/mcp" \
   -H "Content-Type: application/json" \
   -d '{
-    "tool": "list_files",
-    "arguments": {
-      "pageSize": 5
-    }
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "name": "list_files",
+      "arguments": { "pageSize": 5 }
+    },
+    "id": 1
   }')
 echo "$ERROR_TEST" | jq '.'
 echo ""

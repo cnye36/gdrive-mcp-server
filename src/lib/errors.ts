@@ -10,6 +10,7 @@ export enum JsonRpcErrorCode {
   Unauthorized = -32001,
   UpstreamError = -32002,
   RateLimitExceeded = -32003,
+  Forbidden = -32004,
 }
 
 export class McpError extends Error {
